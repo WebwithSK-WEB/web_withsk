@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskMaster Pro</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        #task-input { width: 70%; padding: 10px; }
+        #voice-btn { padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>TaskMaster Pro</h1>
+    <input type="text" id="task-input" placeholder="Add a task...">
+    <button id="voice-btn">🎤 Add by Voice</button>
+    <ul id="task-list"></ul>
+
+    <script>
+        // Basic setup for now
+        const input = document.getElementById('task-input');
+        const list = document.getElementById('task-list');
+        const voiceBtn = document.getElementById('voice-btn');
+
+        function addTask(text) {
+            const li = document.createElement('li');
+            li.textContent = text;
+            list.appendChild(li);
+        }
+
+        voiceBtn.addEventListener('click', () => {
+            alert('Voice assistant setup coming next!');
+        });
+    </script>
+</body>
+</html>
