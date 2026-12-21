@@ -3,35 +3,139 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskMaster Pro</title>
+    <title>Task Manager Pro</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
-        #task-input { width: 70%; padding: 10px; }
-        #voice-btn { padding: 10px; cursor: pointer; }
+        :root {
+            --bg-color: #0f0f17;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --text-color: #e0e6ed;
+            --accent-color: #6366f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--border-color);
+            padding: 2rem;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        h2 { text-align: center; margin-bottom: 1.5rem; }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex-grow: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            outline: none;
+        }
+
+        button {
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            background: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        ul { list-style: none; padding: 0; }
+
+        li {
+            background: rgba(255, 255, 255, 0.03);
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
     </style>
 </head>
 <body>
 
-    <h1>TaskMaster Pro</h1>
-    <input type="text" id="task-input" placeholder="Add a task...">
-    <button id="voice-btn">🎤 Add by Voice</button>
+<div class="container">
+    <h2>Task Manager Pro</h2>
+    <div class="input-group">
+        <input type="text" id="task-input" placeholder="Add a task...">
+        <button id="add-btn">Add</button>
+        <button id="voice-btn">🎤 Voice</button>
+    </div>
     <ul id="task-list"></ul>
+</div>
 
-    <script>
-        // Basic setup for now
-        const input = document.getElementById('task-input');
-        const list = document.getElementById('task-list');
-        const voiceBtn = document.getElementById('voice-btn');
+<script>
+    const input = document.getElementById('task-input');
+    const addBtn = document.getElementById('add-btn');
+    const voiceBtn = document.getElementById('voice-btn');
+    const list = document.getElementById('task-list');
 
-        function addTask(text) {
-            const li = document.createElement('li');
-            li.textContent = text;
-            list.appendChild(li);
+    // Speech synthesis for speaking back
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(utterance);
         }
+    }
+
+    function addTask(taskText) {
+        if (!taskText.trim()) return;
+        const li = document.createElement('li');
+        li.textContent = taskText;
+        list.appendChild(li);
+        input.value = '';
+        speak('Added task: ' + taskText);
+    }
+
+    addBtn.addEventListener('click', () => addTask(input.value));
+
+    // Speech recognition setup
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
 
         voiceBtn.addEventListener('click', () => {
-            alert('Voice assistant setup coming next!');
+            speak('Listening...');
+            recognition.start();
         });
-    </script>
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            input.value = transcript;
+            addTask(transcript);
+        };
+
+        recognition.onerror = (event) => {
+            speak('Sorry, I did not catch that.');
+        };
+    } else {
+        voiceBtn.style.display = 'none';
+    }
+</script>
+
 </body>
 </html>
